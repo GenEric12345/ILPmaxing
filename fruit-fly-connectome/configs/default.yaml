@@ -1,0 +1,64 @@
+seed: 7
+output_dir: fruit-fly-connectome/runs/default
+
+model:
+  vocab_size: 256
+  n_classes: 8
+  d_model: 128
+  n_layers: 4
+  n_heads: 4
+  d_ff: 256
+  dropout: 0.1
+  max_position_embeddings: 4096
+  seq_len: 1024
+  module_size: 64
+  gateways_per_module: 4
+  n_hubs: 16
+  n_rich_hubs: 4
+  n_hub_communities: 8
+  hub_rounds: 2
+  pad_token_id: 0
+  cls_token_id: 1
+  hub_graph_variant: fly
+  graph_seed: 17
+  use_gateways: true
+  use_hubs: true
+
+data:
+  train_examples: 512
+  val_examples: 128
+  test_examples: 128
+  min_seq_len: 256
+  max_seq_len: 1024
+  module_size: 64
+  n_classes: 8
+  noise_vocab_size: 64
+  seed: 7
+  pad_token_id: 0
+  cls_token_id: 1
+  local_signal_tokens_per_class: 6
+
+train:
+  batch_size: 16
+  epochs: 6
+  lr: 3.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  stage: full
+  hub_usage_weight: 0.0
+  rich_club_weight: 0.0
+  checkpoint_dir: checkpoints
+  mixed_precision: false
+  device: auto
+  log_every: 25
+
+eval:
+  batch_size: 16
+  variants:
+    - full
+    - local_only
+    - random_hubs
+    - no_rich_club
+    - no_communities
+    - dense_reference
