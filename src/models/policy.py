@@ -161,7 +161,9 @@ class ReformulationPolicy(nn.Module):
         out = self.forward(graph, temperature=temperature)
 
         n_vars = graph["n_vars"]
-        n_cons = graph["n_constrs"]
+        # n_ineq_constrs: operators act on A_ub rows only (indices 0..n_ineq-1).
+        # Falls back to n_constrs for graphs that pre-date this field.
+        n_ineq = graph.get("n_ineq_constrs", graph["n_constrs"])
 
         if greedy:
             op_idx = int(out["op_probs"].argmax().item())
@@ -174,16 +176,15 @@ class ReformulationPolicy(nn.Module):
         var_logits = out2["var_logits"]
         con_logits = out2["con_logits"]
 
+        k_var = min(self.n_var_select, n_vars)
+        k_con = min(self.n_con_select, n_ineq)
+
         if greedy:
-            k_var = min(self.n_var_select, n_vars)
             var_indices = torch.topk(var_logits, k_var).indices.tolist()
-            k_con = min(self.n_con_select, n_cons)
-            con_indices = torch.topk(con_logits, k_con).indices.tolist()
+            con_indices = torch.topk(con_logits[:n_ineq], k_con).indices.tolist()
         else:
             var_probs = F.softmax(var_logits, dim=-1)
-            con_probs = F.softmax(con_logits, dim=-1)
-            k_var = min(self.n_var_select, n_vars)
-            k_con = min(self.n_con_select, n_cons)
+            con_probs = F.softmax(con_logits[:n_ineq], dim=-1)
             var_indices = torch.multinomial(var_probs, k_var, replacement=False).tolist()
             con_indices = torch.multinomial(con_probs, k_con, replacement=False).tolist()
 

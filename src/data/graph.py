@@ -22,28 +22,30 @@ from .ilp_instance import ILPInstance
 def ilp_to_graph(ilp: ILPInstance, lp_x: Optional[np.ndarray] = None) -> dict:
     """
     Returns a dict with:
-      var_feats:    (n_vars, 7)   -- includes LP solution features
-      con_feats:    (n_constrs, 4)
-      edge_src:     (n_edges,)   -- constraint node indices
-      edge_dst:     (n_edges,)   -- variable node indices
-      edge_feats:   (n_edges, 1) -- normalized coefficient
-      n_vars:       int
-      n_constrs:    int
+      var_feats:      (n_vars, 7)        -- includes LP solution features
+      con_feats:      (n_all_constrs, 5) -- ineq rows then eq rows; is_equality flag
+      edge_src:       (n_edges,)         -- constraint node indices
+      edge_dst:       (n_edges,)         -- variable node indices
+      edge_feats:     (n_edges, 1)       -- normalized coefficient
+      n_vars:         int
+      n_constrs:      int  -- total constraint nodes (ineq + eq)
+      n_ineq_constrs: int  -- ineq-only count; operators act on [0..n_ineq_constrs)
     """
     var_feats = ilp.variable_features(lp_x=lp_x)  # (n_vars, 7)
-    con_feats = ilp.constraint_features()           # (n_constrs, 4)
+    con_feats = ilp.constraint_features()           # (n_all_constrs, 5)
 
     rows, cols, vals = ilp.edge_features()
     edge_feats = vals[:, None]                      # (n_edges, 1)
 
     return {
-        "var_feats": var_feats.astype(np.float32),
-        "con_feats": con_feats.astype(np.float32),
-        "edge_src": rows.astype(np.int64),
-        "edge_dst": cols.astype(np.int64),
-        "edge_feats": edge_feats.astype(np.float32),
-        "n_vars": ilp.n_vars,
-        "n_constrs": ilp.n_constrs,
+        "var_feats":      var_feats.astype(np.float32),
+        "con_feats":      con_feats.astype(np.float32),
+        "edge_src":       rows.astype(np.int64),
+        "edge_dst":       cols.astype(np.int64),
+        "edge_feats":     edge_feats.astype(np.float32),
+        "n_vars":         ilp.n_vars,
+        "n_constrs":      ilp.n_all_constrs,   # total (ineq + eq) for GNN
+        "n_ineq_constrs": ilp.n_constrs,       # A_ub rows only; for operator action selection
     }
 
 

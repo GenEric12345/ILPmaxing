@@ -11,7 +11,7 @@ data:
 # --- Model ---
 model:
   var_feat_dim: 7               # [obj_coef, lb, ub, is_int, degree, lp_val, lp_frac]
-  con_feat_dim: 4               # [rhs, normalized_rhs, density, mean_coef]
+  con_feat_dim: 5               # [rhs_norm, mean_coef, density, max_coef_norm, is_equality]
   edge_feat_dim: 1              # [coefficient value]
   hidden_dim: 64
   n_gnn_layers: 3

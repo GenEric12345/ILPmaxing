@@ -85,8 +85,8 @@ class BipartiteGNN(nn.Module):
 
     def __init__(
         self,
-        var_feat_dim: int = 5,
-        con_feat_dim: int = 4,
+        var_feat_dim: int = 7,
+        con_feat_dim: int = 5,
         edge_feat_dim: int = 1,
         hidden_dim: int = 64,
         n_layers: int = 3,
