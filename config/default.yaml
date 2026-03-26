@@ -1,0 +1,50 @@
+# --- Data ---
+data:
+  n_train: 2000
+  n_val: 200
+  n_test: 200
+  n_vars_range: [10, 30]       # number of binary variables
+  n_constrs_range: [5, 20]     # number of inequality constraints
+  density: 0.4                  # fraction of nonzero coefficients
+  seed: 42
+
+# --- Model ---
+model:
+  var_feat_dim: 7               # [obj_coef, lb, ub, is_int, degree, lp_val, lp_frac]
+  con_feat_dim: 4               # [rhs, normalized_rhs, density, mean_coef]
+  edge_feat_dim: 1              # [coefficient value]
+  hidden_dim: 64
+  n_gnn_layers: 3
+  dropout: 0.1
+  n_operators: 4                # BoundTighten, CoverCut, CoeffStrengthen, ConstrAgg
+  n_var_candidates: 5           # top-k vars selected for action
+  n_con_candidates: 3           # top-k constraints selected for action
+
+# --- Training (pretrain) ---
+pretrain:
+  lr: 1e-3
+  weight_decay: 1e-4
+  n_epochs: 50
+  batch_size: 32
+  patience: 10
+  ckpt_dir: checkpoints/pretrain
+
+# --- Training (RL) ---
+rl:
+  lr: 3e-4
+  weight_decay: 1e-4
+  n_episodes: 5000
+  max_steps: 3                  # max reformulation steps per episode
+  gamma: 0.99
+  entropy_coef: 0.01            # encourage exploration
+  baseline: exponential         # "none" | "exponential" | "critic"
+  baseline_decay: 0.99
+  ckpt_dir: checkpoints/rl
+  log_every: 50
+  eval_every: 200
+
+# --- Evaluation ---
+eval:
+  n_instances: 200
+  solver_timelimit: 30          # seconds for full MIP solve (held-out)
+  results_dir: results
