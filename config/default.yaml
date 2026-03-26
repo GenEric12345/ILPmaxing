@@ -22,8 +22,8 @@ model:
 
 # --- Training (pretrain) ---
 pretrain:
-  lr: 1e-3
-  weight_decay: 1e-4
+  lr: 0.001
+  weight_decay: 0.0001
   n_epochs: 50
   batch_size: 32
   patience: 10
@@ -31,8 +31,8 @@ pretrain:
 
 # --- Training (RL) ---
 rl:
-  lr: 3e-4
-  weight_decay: 1e-4
+  lr: 0.0003
+  weight_decay: 0.0001
   n_episodes: 5000
   max_steps: 3                  # max reformulation steps per episode
   gamma: 0.99
